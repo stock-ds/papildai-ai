@@ -101,7 +101,7 @@ The Cloudflare project is a **Worker** named `papildai-ai`, not Pages.
 - Deploy command: `npx wrangler deploy`
 - Preview builds are turned on in the dashboard
 
-`wrangler.jsonc` serves `./dist` as static assets (`not_found_handling: "404-page"`, so `404.html` is returned with status 404). There is no Worker script. The file has no account id, token, or secret.
+`wrangler.jsonc` serves `./dist` as static assets (`not_found_handling: "404-page"`, so `404.html` is returned with status 404). There is no Worker script. The file has no account id, token, or secret. An empty `previews` block is present because `npx wrangler preview` refuses to run without one. It does not declare routes or custom domains.
 
 Production and preview hostnames are attached in the Cloudflare dashboard: `papildai.fyi`, `preview.papildai.fyi`, and `*.preview.papildai.fyi`. They are intentionally not repeated under `routes` or `custom_domain` in `wrangler.jsonc`.
 
