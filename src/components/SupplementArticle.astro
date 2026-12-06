@@ -1,0 +1,209 @@
+---
+import type { CollectionEntry } from "astro:content";
+import CitationList from "./CitationList.astro";
+import Paragraphs from "./Paragraphs.astro";
+import { formatDate } from "../lib/dates";
+import {
+  evidenceStrengthLabels,
+  healthClaimStatusLabels,
+} from "../lib/supplement-schema";
+
+interface Props {
+  entry: CollectionEntry<"supplements">;
+}
+
+const { entry } = Astro.props;
+const { data } = entry;
+const { evidence, safety } = data;
+---
+
+<article>
+  <h1>{data.title}</h1>
+
+  <section>
+    <h2>Santrauka</h2>
+    <p class="strength">
+      Įrodymų stiprumas: {evidenceStrengthLabels[data.evidenceStrength]}
+    </p>
+    <Paragraphs text={data.summary} />
+  </section>
+
+  <section>
+    <h2>Įrodymai</h2>
+
+    <section>
+      <h3>Sisteminės apžvalgos ir metaanalizės</h3>
+      {
+        evidence.systematicReviews.length === 0 ? (
+          <p>Įrašų nėra.</p>
+        ) : (
+          <ul class="study-list">
+            {evidence.systematicReviews.map((study) => (
+              <li>
+                <Paragraphs text={study.finding} />
+                <CitationList
+                  ids={[study.citationId]}
+                  citations={data.citations}
+                />
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </section>
+
+    <section>
+      <h3>Atsitiktinių imčių kontroliuojami tyrimai</h3>
+      {
+        evidence.rcts.length === 0 ? (
+          <p>Įrašų nėra.</p>
+        ) : (
+          <ul class="study-list">
+            {evidence.rcts.map((study) => (
+              <li>
+                <Paragraphs text={study.finding} />
+                <CitationList
+                  ids={[study.citationId]}
+                  citations={data.citations}
+                />
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </section>
+
+    <section>
+      <h3>Silpnesni įrodymai</h3>
+      <p>
+        Tai nėra sisteminės apžvalgos, metaanalizės ar atsitiktinių imčių
+        kontroliuojami tyrimai.
+      </p>
+      {
+        evidence.weaker.length === 0 ? (
+          <p>Įrašų nėra.</p>
+        ) : (
+          <ul class="study-list">
+            {evidence.weaker.map((study) => (
+              <li>
+                <Paragraphs text={study.finding} />
+                <CitationList
+                  ids={[study.citationId]}
+                  citations={data.citations}
+                />
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </section>
+
+    <section>
+      <h3>Europos maisto saugos tarnyba (EFSA) ir Reglamentas (EB) Nr. 1924/2006</h3>
+      <p>
+        Teiginio apie sveikatą statusas: {
+          healthClaimStatusLabels[evidence.healthClaim.status]
+        }
+      </p>
+      <Paragraphs text={evidence.healthClaim.summary} />
+      <CitationList
+        ids={evidence.healthClaim.citationIds}
+        citations={data.citations}
+      />
+    </section>
+  </section>
+
+  <section>
+    <h2>Prekių ženklų teiginiai</h2>
+    {
+      data.brandClaims.length === 0 ? (
+        <p>Įrašų nėra.</p>
+      ) : (
+        data.brandClaims.map((claim) => (
+          <article class="claim">
+            <h3>{claim.brand}</h3>
+            <blockquote>
+              <p>{claim.quote}</p>
+            </blockquote>
+            <p class="claim-meta">
+              Nuoroda: <a href={claim.link}>{claim.link}</a>
+            </p>
+            <p class="claim-meta">
+              Užfiksuota:{" "}
+              <time datetime={claim.captureDate}>{formatDate(claim.captureDate)}</time>
+            </p>
+            <h4>Ką rodo tyrimai</h4>
+            <Paragraphs text={claim.versusStudies} />
+            <CitationList ids={claim.citationIds} citations={data.citations} />
+          </article>
+        ))
+      )
+    }
+  </section>
+
+  <section>
+    <h2>Saugumas</h2>
+
+    <section>
+      <h3>Nepageidaujamas poveikis</h3>
+      {
+        safety.sideEffects.length === 0 ? (
+          <p>Įrašų nėra.</p>
+        ) : (
+          <ul class="safety-list">
+            {safety.sideEffects.map((item) => (
+              <li>
+                <Paragraphs text={item.text} />
+                <CitationList ids={item.citationIds} citations={data.citations} />
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </section>
+
+    <section>
+      <h3>Sąveikos</h3>
+      {
+        safety.interactions.length === 0 ? (
+          <p>Įrašų nėra.</p>
+        ) : (
+          <ul class="safety-list">
+            {safety.interactions.map((item) => (
+              <li>
+                <Paragraphs text={item.text} />
+                <CitationList ids={item.citationIds} citations={data.citations} />
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </section>
+
+    <section>
+      <h3>Kam vengti</h3>
+      {
+        safety.avoid.length === 0 ? (
+          <p>Įrašų nėra.</p>
+        ) : (
+          <ul class="safety-list">
+            {safety.avoid.map((item) => (
+              <li>
+                <Paragraphs text={item.text} />
+                <CitationList ids={item.citationIds} citations={data.citations} />
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </section>
+  </section>
+
+  <section>
+    <h2>Šaltiniai</h2>
+    <CitationList
+      ids={data.citations.map((citation) => citation.id)}
+      citations={data.citations}
+    />
+  </section>
+</article>

@@ -1,0 +1,19 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'
+
+/_astro/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+https://preview.papildai.fyi/*
+  X-Robots-Tag: noindex, nofollow
+
+https://:name.preview.papildai.fyi/*
+  X-Robots-Tag: noindex, nofollow
+
+https://:version.:subdomain.workers.dev/*
+  X-Robots-Tag: noindex, nofollow

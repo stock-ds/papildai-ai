@@ -1,0 +1,39 @@
+---
+import { formatDate } from "../lib/dates";
+import type { Citation } from "../lib/supplement-schema";
+
+interface Props {
+  ids: string[];
+  citations: Citation[];
+}
+
+const { ids, citations } = Astro.props;
+const byId = new Map(citations.map((citation) => [citation.id, citation]));
+---
+
+<ul class="citations">
+  {
+    ids.map((id) => {
+      const citation = byId.get(id);
+      return (
+        <li>
+          {citation ? (
+            <>
+              <a href={citation.link}>{citation.title}</a>
+              <span>
+                {" "}
+                Žiūrėta{" "}
+                <time datetime={citation.accessDate}>
+                  {formatDate(citation.accessDate)}
+                </time>
+                .
+              </span>
+            </>
+          ) : (
+            id
+          )}
+        </li>
+      );
+    })
+  }
+</ul>

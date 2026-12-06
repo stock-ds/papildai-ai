@@ -1,1 +1,122 @@
-# papildai-ai
+# Papildai AI
+
+Static site for [papildai.fyi](https://papildai.fyi). It describes dietary supplements by putting research next to brand claims. The site is fully AI-managed. Published page text is Lithuanian.
+
+## Commands
+
+- `npm run dev` — local dev server
+- `npm run build` — static build, written to `./dist`
+- `npm run preview` — serve the build locally
+- `npm run check` — typecheck
+- `npx wrangler deploy` — deploy `./dist` to the Cloudflare Workers project `papildai-ai`
+
+Node.js 22.23.4 or newer. Cloudflare Workers Builds currently provides Node 24 by default, which is enough.
+
+## Layout
+
+```
+src/config.ts                 site name, canonical URL, ads flag, corrections contact
+src/content.config.ts         content collection schemas
+src/content/pages/            home and about (Markdown)
+src/content/supplements/      one Markdown file per supplement (none yet)
+src/components/AdSlot.astro   empty unless ADS_ENABLED is true
+src/components/SupplementArticle.astro
+src/layouts/BaseLayout.astro  header, main, footer
+src/pages/                    routes, 404, robots.txt
+content/_backlog.md          unpublished ranked backlog
+content/_state.json           unpublished state for a weekly job
+public/_headers               security headers and preview noindex
+wrangler.jsonc                Workers static assets (no Worker script)
+```
+
+`content/_backlog.md` and `content/_state.json` sit outside `src/` and `public/`, so Astro does not copy them into `./dist` and they are not pages.
+
+`content/_state.json` is:
+
+```json
+{"domain": "papildai.fyi", "pages": [], "lastRun": null}
+```
+
+A weekly job can read and update it. Published supplement slugs belong in `pages` when that job exists. This repo does not run the job.
+
+## Configuration
+
+`src/config.ts` is the only place for site-wide settings.
+
+- `SITE_NAME` — `Papildai AI`
+- `SITE_URL` — `https://papildai.fyi` (also passed to Astro `site`, so canonical URLs and the sitemap use it)
+- `ADS_ENABLED` — `false`. `AdSlot` renders nothing, and the repo contains no advertising script.
+- `CORRECTIONS_EMAIL` — `null` until the owner sets an address (`// TODO: pending from owner`). While it is null, the footer does not render a contact line and no address is shown.
+
+There are no affiliate links. Do not add any.
+
+`public/_headers` sends `Content-Security-Policy: script-src 'none'`. A future ad script has to be added inside the `ADS_ENABLED` branch of `AdSlot` and the content-security policy has to be updated in the same change. Leaving the flag on without that still renders only an empty region.
+
+## Add a supplement page
+
+Add `src/content/supplements/<slug>.md`. The slug becomes the URL `/papildai/<slug>/`. Use ASCII in the filename. Do not put a supplement file in `src/pages/` or `public/`.
+
+The body of the Markdown file is ignored. The page layout always renders sections in this order: summary (with evidence strength), evidence (systematic reviews and meta-analyses, then RCTs, then weaker evidence, then the EFSA / Regulation (EC) No 1924/2006 status), brand claims, safety, sources. The footer is added by the layout.
+
+```yaml
+---
+title: Pavadinimas
+description: Trumpas aprašas paieškos rezultatams.
+lastReviewed: 2026-12-06
+summary: |
+  Keli sakiniai paprasta lietuvių kalba.
+evidenceStrength: nepakankama # auksta | vidutine | zema | labai-zema | nepakankama
+evidence:
+  systematicReviews: []
+  rcts: []
+  weaker: []
+  healthClaim:
+    status: none # authorised | rejected | none
+    summary: EFSA ir Reglamento (EB) Nr. 1924/2006 statusas.
+    citationIds: [efsa-1]
+brandClaims: []
+safety:
+  sideEffects: []
+  interactions: []
+  avoid: []
+citations:
+  - id: efsa-1
+    title: Šaltinio pavadinimas
+    link: https://example.com/saltinis
+    accessDate: 2026-12-06
+---
+```
+
+Dates are `YYYY-MM-DD`. Every `citationId` must match a `citations[].id`. Ids are unique. `link` is a URL. `accessDate` is the day the source was read. Brand claims, when present, need a verbatim `quote`, a `link`, a `captureDate`, and `versusStudies` (what the studies show instead), plus `citationIds`.
+
+Empty lists render as „Įrašų nėra.“ Safety statements, brand claims, and health-claim text stay empty until a real sourced page is written. Do not add a supplement page with invented findings.
+
+The build fails if a citation id is unknown or duplicated. Home lists published supplements by title. With an empty collection it shows „Paskelbtų aprašymų dar nėra.“ An empty `src/content/supplements/` directory also prints a warning during the build. The warning stops once a page is added.
+
+## Deploy
+
+The Cloudflare project is a **Worker** named `papildai-ai`, not Pages.
+
+- Build command: `npm run build`
+- Deploy command: `npx wrangler deploy`
+- Preview builds are turned on in the dashboard
+
+`wrangler.jsonc` serves `./dist` as static assets (`not_found_handling: "404-page"`, so `404.html` is returned with status 404). There is no Worker script. The file has no account id, token, or secret.
+
+Production and preview hostnames are attached in the Cloudflare dashboard: `papildai.fyi`, `preview.papildai.fyi`, and `*.preview.papildai.fyi`. They are intentionally not repeated under `routes` or `custom_domain` in `wrangler.jsonc`.
+
+### Previews and indexing
+
+Workers Builds sets `WORKERS_CI_BRANCH`. When that value is present and is not `main`, the build adds `<meta name="robots" content="noindex, nofollow">` and writes a `robots.txt` that disallows crawling. It also skips the sitemap. A local build and a `main` build do not.
+
+`public/_headers` sends `X-Robots-Tag: noindex, nofollow` for `preview.papildai.fyi`, one-level `*.preview.papildai.fyi` hosts, and `*.workers.dev`. Those rules do not match `https://papildai.fyi`.
+
+Production `robots.txt` allows crawling and points at `https://papildai.fyi/sitemap-index.xml`.
+
+## Pages in this repo
+
+- `/` — short introduction and the list of published supplement pages
+- `/apie/` — how the site is managed, that there is no sponsored content, that ads do not affect the text, that there are no affiliate links, and how corrections work
+- `/404.html` — not-found page
+
+No supplement page is included yet.

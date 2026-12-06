@@ -1,0 +1,51 @@
+---
+import "../styles/global.css";
+import { SITE_NAME, SITE_URL } from "../config";
+import { isPreviewBuild } from "../lib/preview";
+import AdSlot from "../components/AdSlot.astro";
+import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+
+interface Props {
+  title: string;
+  description: string;
+  lastReviewed: string;
+  noindex?: boolean;
+  includeCanonical?: boolean;
+}
+
+const {
+  title,
+  description,
+  lastReviewed,
+  noindex = false,
+  includeCanonical = true,
+} = Astro.props;
+const documentTitle = title === SITE_NAME ? title : `${title} – ${SITE_NAME}`;
+const pathname = Astro.url.pathname.endsWith("/")
+  ? Astro.url.pathname
+  : `${Astro.url.pathname}/`;
+const canonical = new URL(pathname, Astro.site ?? SITE_URL).href;
+const robotsNoindex = noindex || isPreviewBuild();
+---
+
+<!doctype html>
+<html lang="lt">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{documentTitle}</title>
+    <meta name="description" content={description} />
+    {includeCanonical && <link rel="canonical" href={canonical} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {robotsNoindex && <meta name="robots" content="noindex, nofollow" />}
+  </head>
+  <body>
+    <Header />
+    <main id="turinys" class="shell">
+      <slot />
+      <AdSlot />
+    </main>
+    <Footer lastReviewed={lastReviewed} />
+  </body>
+</html>

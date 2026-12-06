@@ -1,0 +1,37 @@
+---
+import { getCollection, getEntry, render } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const page = await getEntry("pages", "pradzia");
+if (!page) {
+  throw new Error("Missing src/content/pages/pradzia.md");
+}
+
+const { Content } = await render(page);
+const supplements = (await getCollection("supplements")).sort((a, b) =>
+  a.data.title.localeCompare(b.data.title, "lt"),
+);
+---
+
+<BaseLayout
+  title={page.data.title}
+  description={page.data.description}
+  lastReviewed={page.data.lastReviewed}
+>
+  <h1>{page.data.title}</h1>
+  <Content />
+  <h2>Aprašymai</h2>
+  {
+    supplements.length === 0 ? (
+      <p>Paskelbtų aprašymų dar nėra.</p>
+    ) : (
+      <ul>
+        {supplements.map((supplement) => (
+          <li>
+            <a href={`/papildai/${supplement.id}/`}>{supplement.data.title}</a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</BaseLayout>
