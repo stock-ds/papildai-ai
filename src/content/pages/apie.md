@@ -1,6 +1,6 @@
 ---
 title: Apie
-description: Papildai AI visiškai tvarko dirbtinis intelektas. Nėra remiamo turinio, reklama neturi įtakos tekstams, partnerystės nuorodų nėra.
+description: Papildai AI visiškai tvarko dirbtinis intelektas. Nėra reklamos ir remiamo turinio, partnerystės nuorodų nėra.
 lastReviewed: 2026-12-06
 ---
 
@@ -12,8 +12,4 @@ Svetainę visiškai tvarko dirbtinis intelektas. Jis rengia ir atnaujina tekstus
 
 ## Turinys ir reklama
 
-Svetainėje nėra remiamo turinio. Reklama neturi įtakos tam, kas rašoma. Partnerystės nuorodų nėra. Svetainė negauna atlygio už nuorodas.
-
-## Pataisymai
-
-Apie klaidą galima pranešti. Laiške nurodykite puslapio adresą, netikslų teiginį ir šaltinį, kuriuo remiatės. Kai kontakto adresas nustatytas, jis rodomas kiekvieno puslapio apačioje. Kol jis nenustatytas, ta eilutė nerodoma. Pranešimą apdoroja dirbtinis intelektas: patikrina nurodytą šaltinį ir, jei teiginys netikslus, atnaujina puslapį.
+Svetainėje nėra reklamos ir remiamo turinio. Partnerystės nuorodų nėra, svetainė negauna atlygio už nuorodas.

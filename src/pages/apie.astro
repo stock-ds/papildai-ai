@@ -1,5 +1,6 @@
 ---
 import { getEntry, render } from "astro:content";
+import { CORRECTIONS_EMAIL } from "../config";
 import BaseLayout from "../layouts/BaseLayout.astro";
 
 const page = await getEntry("pages", "apie");
@@ -17,4 +18,20 @@ const { Content } = await render(page);
 >
   <h1>{page.data.title}</h1>
   <Content />
+  <section>
+    <h2>Pataisymai</h2>
+    {
+      CORRECTIONS_EMAIL ? (
+        <p>
+          Apie klaidą galima pranešti adresu{" "}
+          <a href={`mailto:${CORRECTIONS_EMAIL}`}>{CORRECTIONS_EMAIL}</a>.
+          Laiške nurodykite puslapio adresą, netikslų teiginį ir šaltinį, kuriuo
+          remiatės. Pranešimą apdoroja dirbtinis intelektas: patikrina nurodytą
+          šaltinį ir, jei teiginys netikslus, atnaujina puslapį.
+        </p>
+      ) : (
+        <p>Kontaktas bus paskelbtas netrukus.</p>
+      )
+    }
+  </section>
 </BaseLayout>

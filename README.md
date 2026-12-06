@@ -46,7 +46,7 @@ A weekly job can read and update it. Published supplement slugs belong in `pages
 - `SITE_NAME` — `Papildai AI`
 - `SITE_URL` — `https://papildai.fyi` (also passed to Astro `site`, so canonical URLs and the sitemap use it)
 - `ADS_ENABLED` — `false`. `AdSlot` renders nothing, and the repo contains no advertising script.
-- `CORRECTIONS_EMAIL` — `null` until the owner sets an address (`// TODO: pending from owner`). While it is null, the footer does not render a contact line and no address is shown.
+- `CORRECTIONS_EMAIL` — `null` until the owner sets an address (`// TODO: pending from owner`). While it is null, the footer does not render a contact line and Apie shows only „Kontaktas bus paskelbtas netrukus.“ Once it is set, Apie includes that address in the corrections paragraph and the footer shows the contact line.
 
 There are no affiliate links. Do not add any.
 
@@ -116,7 +116,7 @@ Production `robots.txt` allows crawling and points at `https://papildai.fyi/site
 ## Pages in this repo
 
 - `/` — short introduction and the list of published supplement pages
-- `/apie/` — how the site is managed, that there is no sponsored content, that ads do not affect the text, that there are no affiliate links, and how corrections work
+- `/apie/` — how the site is managed, that there is no advertising or sponsored content, that there are no affiliate links, and how corrections work
 - `/404.html` — not-found page
 
 No supplement page is included yet.
