@@ -192,6 +192,25 @@ blockquote p {
   padding-left: 1.15rem;
 }
 
+.correction-form label,
+.correction-form p {
+  display: block;
+}
+
+.correction-form textarea,
+.correction-form input {
+  display: block;
+  width: 100%;
+  margin-top: 0.35rem;
+  font: inherit;
+  color: inherit;
+}
+
+.correction-form button {
+  margin-top: 1rem;
+  font: inherit;
+}
+
 .claim + .claim,
 .study-list > li + li,
 .safety-list > li + li {

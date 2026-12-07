@@ -3,12 +3,26 @@
   // Domains (papildai.fyi, preview.papildai.fyi, *.preview.papildai.fyi) are
   // attached in the Cloudflare dashboard. Do not add routes or custom_domain.
   "name": "papildai-ai",
+  "main": "src/worker.ts",
   "compatibility_date": "2026-12-06",
+  // Update the Apie "Privatumas" note before enabling KV, D1, or observability.
+  "observability": {
+    "enabled": false
+  },
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "html_handling": "auto-trailing-slash"
+    "html_handling": "auto-trailing-slash",
+    "run_worker_first": ["/api/*"]
   },
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "destination_address": "bot6487-16-7886142-5048714-52-1259871-2587934@mail.grokbot.com",
+      "allowed_sender_addresses": ["forma@papildai.fyi"]
+    }
+  ],
   // Required by `wrangler preview`. Empty: assets and compatibility stay above.
   // Routes and custom domains stay in the Cloudflare dashboard.
   "previews": {}

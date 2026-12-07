@@ -1,5 +1,5 @@
 ---
-import { CORRECTIONS_EMAIL } from "../config";
+import { CORRECTIONS_EMAIL, PUBLISHER } from "../config";
 import { formatDate } from "../lib/dates";
 
 interface Props {
@@ -17,6 +17,7 @@ const { lastReviewed } = Astro.props;
       Paskutinė peržiūra:{" "}
       <time datetime={lastReviewed}>{formatDate(lastReviewed)}</time>
     </p>
+    <p>Atsakinga: {PUBLISHER}</p>
     {
       CORRECTIONS_EMAIL ? (
         <p>
