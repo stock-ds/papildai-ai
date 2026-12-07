@@ -1,3 +1,4 @@
+// Update the Apie "Privatumas" note before enabling KV, D1, or observability.
 const FROM = "forma@papildai.fyi";
 const TO = "bot6487-16-7886142-5048714-52-1259871-2587934@mail.grokbot.com";
 const SUBJECT = "papildai.fyi pataisymas";

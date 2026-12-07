@@ -5,6 +5,7 @@
   "name": "papildai-ai",
   "main": "src/worker.ts",
   "compatibility_date": "2026-12-06",
+  // Update the Apie "Privatumas" note before enabling KV, D1, or observability.
   "observability": {
     "enabled": false
   },
