@@ -46,11 +46,13 @@ A weekly job can read and update it. Published supplement slugs belong in `pages
 - `SITE_NAME` — `Papildai AI`
 - `SITE_URL` — `https://papildai.fyi` (also passed to Astro `site`, so canonical URLs and the sitemap use it)
 - `ADS_ENABLED` — `false`. `AdSlot` renders nothing, and the repo contains no advertising script.
-- `CORRECTIONS_EMAIL` — `null` until the owner sets an address (`// TODO: pending from owner`). While it is null, the footer does not render a contact line and Apie shows only „Kontaktas bus paskelbtas netrukus.“ Once it is set, Apie includes that address in the corrections paragraph and the footer shows the contact line.
+- `CORRECTIONS_EMAIL` — `null`. The site does not publish an email address. Corrections are sent through the form on Apie.
+- `TURNSTILE_SITE_KEY` — public Cloudflare Turnstile site key. The form is hidden when this is empty.
+- `TURNSTILE_SECRET_KEY` — Worker secret. Set it in the Cloudflare dashboard (Workers → papildai-ai → Settings → Variables and secrets, or `npx wrangler secret put TURNSTILE_SECRET_KEY`). Do not commit it. Preview and production builds cannot send a correction until this secret exists.
 
 There are no affiliate links. Do not add any.
 
-`public/_headers` sends `Content-Security-Policy: script-src 'none'`. A future ad script has to be added inside the `ADS_ENABLED` branch of `AdSlot` and the content-security policy has to be updated in the same change. Leaving the flag on without that still renders only an empty region.
+`public/_headers` allows scripts only from this site and from `https://challenges.cloudflare.com` (the Turnstile widget). A future ad script has to be added inside the `ADS_ENABLED` branch of `AdSlot` and the content-security policy has to be updated in the same change. Leaving the flag on without that still renders only an empty region.
 
 ## Add a supplement page
 
@@ -101,7 +103,13 @@ The Cloudflare project is a **Worker** named `papildai-ai`, not Pages.
 - Deploy command: `npx wrangler deploy`
 - Preview builds are turned on in the dashboard
 
-`wrangler.jsonc` serves `./dist` as static assets (`not_found_handling: "404-page"`, so `404.html` is returned with status 404). There is no Worker script. The file has no account id, token, or secret. An empty `previews` block is present because `npx wrangler preview` refuses to run without one. It does not declare routes or custom domains.
+`wrangler.jsonc` serves `./dist` as static assets (`not_found_handling: "404-page"`, so `404.html` is returned with status 404). `src/worker.ts` runs only for `/api/*` and handles `POST /api/pataisymas`. It checks Turnstile, then sends one plain-text email. It does not store the message and does not log the request. Observability is off. The file has no account id, token, or secret. An empty `previews` block is present because `npx wrangler preview` refuses to run without one. It does not declare routes or custom domains.
+
+The email binding may send only from `forma@papildai.fyi` to the configured destination address. Before mail will go out, the owner needs to:
+
+- Save `TURNSTILE_SECRET_KEY` as a Worker secret (the Turnstile secret key, not the site key).
+- Onboard `papildai.fyi` so `forma@papildai.fyi` is an allowed sender. With only Email Routing, sending from an address on that domain can work; Email Sending is the current path.
+- Verify the destination address under Compute → Email Service → Email Routing → Destination addresses. On the Workers Free plan, mail can be sent only to a verified destination address. The binding rejects any other recipient.
 
 Production and preview hostnames are attached in the Cloudflare dashboard: `papildai.fyi`, `preview.papildai.fyi`, and `*.preview.papildai.fyi`. They are intentionally not repeated under `routes` or `custom_domain` in `wrangler.jsonc`.
 

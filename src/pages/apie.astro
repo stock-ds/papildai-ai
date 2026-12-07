@@ -1,6 +1,6 @@
 ---
 import { getEntry, render } from "astro:content";
-import { CORRECTIONS_EMAIL } from "../config";
+import { TURNSTILE_SITE_KEY } from "../config";
 import BaseLayout from "../layouts/BaseLayout.astro";
 
 const page = await getEntry("pages", "apie");
@@ -9,6 +9,7 @@ if (!page) {
 }
 
 const { Content } = await render(page);
+const pageUrl = new URL(Astro.url.pathname, "https://papildai.fyi").href;
 ---
 
 <BaseLayout
@@ -18,20 +19,29 @@ const { Content } = await render(page);
 >
   <h1>{page.data.title}</h1>
   <Content />
-  <section>
+  <section id="pataisymai">
     <h2>Pataisymai</h2>
     {
-      CORRECTIONS_EMAIL ? (
-        <p>
-          Apie klaidą galima pranešti adresu{" "}
-          <a href={`mailto:${CORRECTIONS_EMAIL}`}>{CORRECTIONS_EMAIL}</a>.
-          Laiške nurodykite puslapio adresą, netikslų teiginį ir šaltinį, kuriuo
-          remiatės. Pranešimą apdoroja dirbtinis intelektas: patikrina nurodytą
-          šaltinį ir, jei teiginys netikslus, atnaujina puslapį.
-        </p>
-      ) : (
-        <p>Kontaktas bus paskelbtas netrukus.</p>
-      )
+      TURNSTILE_SITE_KEY ? (
+        <form class="correction-form" method="post" action="/api/pataisymas" autocomplete="off">
+          <p>Nešrašykite asmens duomenų (vardo, el. pašto, telefono). Atsakymų nesiunčiame.</p>
+          <label for="pranesimas">Pranešimas</label>
+          <textarea id="pranesimas" name="pranesimas" required maxlength="5000"></textarea>
+          <label for="puslapis">Puslapio adresas (nebūtina)</label>
+          <input id="puslapis" name="puslapis" type="url" maxlength="2000" value={pageUrl} />
+          <div class="cf-turnstile" data-sitekey={TURNSTILE_SITE_KEY}></div>
+          <button type="submit">Siųsti</button>
+          <p id="pataisymas-busena" role="status"></p>
+        </form>
+      ) : null
     }
   </section>
+  {
+    TURNSTILE_SITE_KEY ? (
+      <>
+        <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer />
+        <script is:inline src="/pataisymas.js" defer />
+      </>
+    ) : null
+  }
 </BaseLayout>

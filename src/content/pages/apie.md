@@ -16,8 +16,8 @@ Svetainėje nėra reklamos ir remiamo turinio. Partnerystės nuorodų nėra, sve
 
 ## Svetainės tvarkytojas
 
-Svetainę tvarko papildai.fyi redakcija. Turinį rengia dirbtinis intelektas, o už svetainę atsako jos tvarkytojas. Kontaktas: taisymai@papildai.fyi.
+Svetainę tvarko papildai.fyi redakcija. Turinį rengia dirbtinis intelektas, o už svetainę atsako jos tvarkytojas. Pastabas galite siųsti per formą skiltyje „Pataisymai“.
 
 ## Privatumas
 
-Laiškai, atsiųsti adresu taisymai@papildai.fyi, persiunčiami į svetainę tvarkančio dirbtinio intelekto asistento pašto dėžutę. Jie naudojami tik pranešimui apie klaidą patikrinti ir atsakyti. Laiškų turinys ir siuntėjo adresas svetainėje neskelbiami ir kitiems tikslams nenaudojami. Norėdami, kad jūsų laiškas būtų ištrintas, parašykite tuo pačiu adresu.
+Per formą renkamas tik jūsų parašytas pranešimas ir, jei jį nurodote, puslapio adresas. Vardo, el. pašto ar IP adreso nerenkame ir nesaugome. Pranešimas persiunčiamas el. laišku svetainę tvarkančiam dirbtinio intelekto asistentui ir ištrinamas, kai yra išnagrinėtas. Apsaugai nuo automatinių žinučių naudojama „Cloudflare Turnstile“. Prašome pranešime nerašyti asmens duomenų.
