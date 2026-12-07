@@ -24,7 +24,7 @@ const pageUrl = new URL(Astro.url.pathname, "https://papildai.fyi").href;
     {
       TURNSTILE_SITE_KEY ? (
         <form class="correction-form" method="post" action="/api/pataisymas" autocomplete="off">
-          <p>Nešrašykite asmens duomenų (vardo, el. pašto, telefono). Atsakymų nesiunčiame.</p>
+          <p>Nerašykite asmens duomenų (vardo, el. pašto, telefono). Atsakymų nesiunčiame.</p>
           <label for="pranesimas">Pranešimas</label>
           <textarea id="pranesimas" name="pranesimas" required maxlength="5000"></textarea>
           <label for="puslapis">Puslapio adresas (nebūtina)</label>

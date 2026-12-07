@@ -20,4 +20,4 @@ Svetainę tvarko papildai.fyi redakcija. Turinį rengia dirbtinis intelektas, o 
 
 ## Privatumas
 
-Per formą renkamas tik jūsų parašytas pranešimas ir, jei jį nurodote, puslapio adresas. Vardo, el. pašto ar IP adreso nerenkame ir nesaugome. Pranešimas persiunčiamas el. laišku svetainę tvarkančiam dirbtinio intelekto asistentui ir ištrinamas, kai yra išnagrinėtas. Apsaugai nuo automatinių žinučių naudojama „Cloudflare Turnstile“. Prašome pranešime nerašyti asmens duomenų.
+Per formą gauname tik jūsų parašytą pranešimą ir, jei jį nurodote, puslapio adresą. Vardo, el. pašto ar IP adreso neklausiame ir nesaugome. Pranešimas persiunčiamas el. laišku svetainę tvarkančiam dirbtinio intelekto asistentui ir ištrinamas, kai yra išnagrinėtas. Svetainę teikia „Cloudflare“; apsaugai nuo automatinių žinučių naudojamas „Cloudflare Turnstile“, kuris tikrinimui gali apdoroti techninius naršyklės duomenis. Prašome pranešime nerašyti asmens duomenų.
