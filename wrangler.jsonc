@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Domains (papildai.fyi, preview.papildai.fyi, *.preview.papildai.fyi) are
+  // attached in the Cloudflare dashboard. Do not add routes or custom_domain.
+  "name": "papildai-ai",
+  "compatibility_date": "2026-12-06",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  },
+  // Required by `wrangler preview`. Empty: assets and compatibility stay above.
+  // Routes and custom domains stay in the Cloudflare dashboard.
+  "previews": {}
+}

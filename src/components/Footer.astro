@@ -1,0 +1,29 @@
+---
+import { CORRECTIONS_EMAIL } from "../config";
+import { formatDate } from "../lib/dates";
+
+interface Props {
+  lastReviewed: string;
+}
+
+const { lastReviewed } = Astro.props;
+---
+
+<footer class="site-footer">
+  <div class="shell">
+    <p>Tai nėra medicininė konsultacija – pasitarkite su gydytoju ar vaistininku</p>
+    <p>Turinį parengė dirbtinis intelektas pagal nurodytus šaltinius; gali pasitaikyti klaidų.</p>
+    <p>
+      Paskutinė peržiūra:{" "}
+      <time datetime={lastReviewed}>{formatDate(lastReviewed)}</time>
+    </p>
+    {
+      CORRECTIONS_EMAIL ? (
+        <p>
+          Klaidas ir netikslumus rašykite:{" "}
+          <a href={`mailto:${CORRECTIONS_EMAIL}`}>{CORRECTIONS_EMAIL}</a>
+        </p>
+      ) : null
+    }
+  </div>
+</footer>
