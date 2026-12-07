@@ -1,7 +1,7 @@
 ---
 title: Apie
 description: Papildai AI visiškai tvarko dirbtinis intelektas. Nėra reklamos ir remiamo turinio, partnerystės nuorodų nėra.
-lastReviewed: 2026-12-06
+lastReviewed: 2026-12-07
 ---
 
 Papildai AI yra svetainė apie maisto papildus. Joje rašoma, ką rodo tyrimai ir ką teigia prekių ženklai.
