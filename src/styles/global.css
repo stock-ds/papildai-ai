@@ -183,7 +183,8 @@ blockquote p {
 }
 
 .citations,
-.claim-meta {
+.claim-meta,
+.section-sources {
   color: var(--muted);
   font-size: 0.9375rem;
 }

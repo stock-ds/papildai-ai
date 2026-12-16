@@ -11,12 +11,18 @@ const last = paragraphs.at(-1);
 const rest = paragraphs.slice(0, -1);
 ---
 
-{rest.map((paragraph) => <p>{paragraph}</p>)}
 {
-  last && (
-    <p>
-      {last}
-      <slot />
-    </p>
+  paragraphs.length > 1 ? (
+    <>
+      {paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+      <p class="section-sources">Šaltiniai šiai daliai: <slot /></p>
+    </>
+  ) : (
+    last && (
+      <p>
+        {last}
+        <slot />
+      </p>
+    )
   )
 }
