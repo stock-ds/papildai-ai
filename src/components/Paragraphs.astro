@@ -15,7 +15,9 @@ const rest = paragraphs.slice(0, -1);
   paragraphs.length > 1 ? (
     <>
       {paragraphs.map((paragraph) => <p>{paragraph}</p>)}
-      <p class="section-sources">Šaltiniai šiai daliai: <slot /></p>
+      {Astro.slots.has("default") && (
+        <p class="section-sources">Šaltiniai šiai daliai: <slot /></p>
+      )}
     </>
   ) : (
     last && (
