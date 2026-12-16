@@ -22,6 +22,7 @@ export const citationSchema = z.object({
 const studySchema = z.object({
   citationId: z.string().min(1),
   finding: z.string().min(1),
+  featured: z.boolean().optional(),
 });
 
 const sourcedSchema = z.object({
@@ -154,3 +155,79 @@ export const healthClaimStatusLabels: Record<
 };
 
 export type Citation = z.infer<typeof citationSchema>;
+
+export const FEATURED_STUDY_LIMIT = 4;
+
+type StudyLike = { citationId: string; finding: string; featured?: boolean };
+
+export function selectFeaturedStudies<T extends StudyLike>(evidence: {
+  systematicReviews: T[];
+  rcts: T[];
+  weaker: T[];
+}): {
+  featured: T[];
+  restSystematic: T[];
+  restRcts: T[];
+  restWeaker: T[];
+} {
+  const marked = [
+    ...evidence.systematicReviews,
+    ...evidence.rcts,
+    ...evidence.weaker,
+  ].some((study) => study.featured === true);
+
+  if (marked) {
+    const picked = (studies: T[]) => studies.filter((study) => study.featured === true);
+    const rest = (studies: T[]) => studies.filter((study) => study.featured !== true);
+    return {
+      featured: [
+        ...picked(evidence.systematicReviews),
+        ...picked(evidence.rcts),
+        ...picked(evidence.weaker),
+      ],
+      restSystematic: rest(evidence.systematicReviews),
+      restRcts: rest(evidence.rcts),
+      restWeaker: rest(evidence.weaker),
+    };
+  }
+
+  return {
+    featured: evidence.systematicReviews.slice(0, FEATURED_STUDY_LIMIT),
+    restSystematic: evidence.systematicReviews.slice(FEATURED_STUDY_LIMIT),
+    restRcts: evidence.rcts,
+    restWeaker: evidence.weaker,
+  };
+}
+
+export function citationSequence(groups: string[][], allIds: string[]): string[] {
+  const order: string[] = [];
+  const seen = new Set<string>();
+  const add = (id: string) => {
+    if (seen.has(id)) return;
+    seen.add(id);
+    order.push(id);
+  };
+  for (const group of groups) {
+    for (const id of group) add(id);
+  }
+  for (const id of allIds) add(id);
+  return order;
+}
+
+export function studyLabel(title: string): string {
+  const year = title.match(/\b(?:19|20)\d{2}\b/)?.[0];
+  let head = title.split(".")[0]?.trim() || title.trim();
+  if (/(?:^|\s)(?:ir kt|et al)$/i.test(head)) head += ".";
+  const clipped = head.length > 90 ? `${head.slice(0, 87).trimEnd()}…` : head;
+  if (!year || clipped.includes(year)) return clipped;
+  return `${clipped}, ${year}`;
+}
+
+export function studyScope(finding: string): string {
+  for (const match of finding.matchAll(/\(([^()]{1,240})\)/g)) {
+    const inner = match[1].trim();
+    if (!/tyrim|dalyv/i.test(inner)) continue;
+    return inner.replace(/^(?:19|20)\d{2}\s*m\.\s*,\s*/, "").trim();
+  }
+  return "";
+}

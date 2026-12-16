@@ -29,7 +29,7 @@ const pageUrl = new URL(Astro.url.pathname, "https://papildai.fyi").href;
           <textarea id="pranesimas" name="pranesimas" required maxlength="5000"></textarea>
           <label for="puslapis">Puslapio adresas (nebūtina)</label>
           <input id="puslapis" name="puslapis" type="url" maxlength="2000" value={pageUrl} />
-          <div class="cf-turnstile" data-sitekey={TURNSTILE_SITE_KEY}></div>
+          <div id="turnstile-box" data-sitekey={TURNSTILE_SITE_KEY} hidden></div>
           <button type="submit">Siųsti</button>
           <p id="pataisymas-busena" role="status"></p>
         </form>
@@ -39,7 +39,6 @@ const pageUrl = new URL(Astro.url.pathname, "https://papildai.fyi").href;
   {
     TURNSTILE_SITE_KEY ? (
       <>
-        <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer />
         <script is:inline src="/pataisymas.js" defer />
       </>
     ) : null

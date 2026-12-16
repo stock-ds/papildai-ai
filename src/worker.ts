@@ -61,11 +61,16 @@ async function submit(request: Request, env: Env): Promise<Response> {
   if (!token) return outcome(request, false, BAD_CHECK, 403);
 
   const secret = env.TURNSTILE_SECRET_KEY?.trim();
-  if (!secret || !(await turnstileOk(secret, token))) {
-    return outcome(request, false, secret ? BAD_CHECK : FAILED, secret ? 403 : 503);
-  }
+  if (!secret) return outcome(request, false, FAILED, 503);
+  const verified = await verifyTurnstile(secret, token);
+  if (!verified?.success) return outcome(request, false, BAD_CHECK, 403);
 
-  const text = pageUrl ? `${message}\n\nPuslapis: ${pageUrl}` : message;
+  const parts = [message];
+  if (pageUrl) parts.push(`Puslapis: ${pageUrl}`);
+  parts.push(
+    `Turnstile: patikrinta (success=true, hostname=${verified.hostname}, action=${verified.action})`,
+  );
+  const text = parts.join("\n\n");
   try {
     await env.EMAIL.send({
       to: TO,
@@ -97,15 +102,37 @@ function normalizePage(value: string): string | null | "invalid" {
   }
 }
 
-async function turnstileOk(secret: string, token: string): Promise<boolean> {
-  const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-    method: "POST",
-    headers: { "content-type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ secret, response: token }),
-  });
-  if (!response.ok) return false;
-  const result = (await response.json()) as { success?: boolean };
-  return result.success === true;
+interface TurnstileCheck {
+  success: boolean;
+  hostname: string;
+  action: string;
+}
+
+async function verifyTurnstile(secret: string, token: string): Promise<TurnstileCheck | null> {
+  try {
+    const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ secret, response: token }),
+    });
+    if (!response.ok) return null;
+    const result = (await response.json()) as {
+      success?: boolean;
+      hostname?: unknown;
+      action?: unknown;
+    };
+    return {
+      success: result.success === true,
+      hostname: oneLine(result.hostname),
+      action: oneLine(result.action),
+    };
+  } catch {
+    return null;
+  }
+}
+
+function oneLine(value: unknown): string {
+  return typeof value === "string" ? value.replace(/[\r\n\t]/g, " ").slice(0, 255) : "";
 }
 
 function allowedRequest(request: Request): boolean {
@@ -149,7 +176,7 @@ function htmlPage(message: string): string {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Pataisymai – Papildai AI</title>
+<title>Pataisymai – PapildAI</title>
 </head>
 <body>
 <p>${escapeHtml(message)}</p>

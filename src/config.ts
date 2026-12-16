@@ -1,4 +1,4 @@
-export const SITE_NAME = "Papildai AI";
+export const SITE_NAME = "PapildAI";
 
 export const SITE_URL = "https://papildai.fyi";
 

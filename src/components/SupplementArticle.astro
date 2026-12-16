@@ -3,9 +3,14 @@ import type { CollectionEntry } from "astro:content";
 import CitationList from "./CitationList.astro";
 import Paragraphs from "./Paragraphs.astro";
 import { formatDate } from "../lib/dates";
+import { loadFaviconManifest } from "../lib/favicon-manifest";
 import {
+  citationSequence,
   evidenceStrengthLabels,
   healthClaimStatusLabels,
+  selectFeaturedStudies,
+  studyLabel,
+  studyScope,
 } from "../lib/supplement-schema";
 
 interface Props {
@@ -15,109 +20,234 @@ interface Props {
 const { entry } = Astro.props;
 const { data } = entry;
 const { evidence, safety } = data;
+const favicons = loadFaviconManifest();
+const split = selectFeaturedStudies(evidence);
+const featuredAreSystematic = split.featured.every((study) =>
+  evidence.systematicReviews.includes(study),
+);
+const orderedIds = citationSequence(
+  [
+    split.featured.map((study) => study.citationId),
+    split.restSystematic.map((study) => study.citationId),
+    split.restRcts.map((study) => study.citationId),
+    split.restWeaker.map((study) => study.citationId),
+    evidence.healthClaim.citationIds,
+    ...data.brandClaims.map((claim) => claim.citationIds),
+    ...safety.sideEffects.map((item) => item.citationIds),
+    ...safety.interactions.map((item) => item.citationIds),
+    ...safety.avoid.map((item) => item.citationIds),
+  ],
+  data.citations.map((citation) => citation.id),
+);
+const numbers = new Map(orderedIds.map((id, index) => [id, index + 1]));
+
+const headings = {
+  summary: "Santrauka",
+  evidence: "Įrodymai",
+  systematic: "Sisteminės apžvalgos ir metaanalizės",
+  more: "Daugiau tyrimų",
+  rcts: "Atsitiktinių imčių kontroliuojami tyrimai",
+  weaker: "Silpnesni įrodymai",
+  weakerNote:
+    "Tai nėra sisteminės apžvalgos, metaanalizės ar atsitiktinių imčių kontroliuojami tyrimai.",
+  efsa: "Europos maisto saugos tarnyba (EFSA) ir Reglamentas (EB) Nr. 1924/2006",
+  brands: "Prekių ženklų teiginiai",
+  safety: "Saugumas",
+  sideEffects: "Nepageidaujamas poveikis",
+  interactions: "Sąveikos",
+  avoid: "Kam reikia atsargumo",
+  sources: "Šaltiniai",
+  toc: "Turinys",
+  empty: "Įrašų nėra.",
+};
 ---
 
 <article>
   <h1>{data.title}</h1>
 
-  <section>
-    <h2>Santrauka</h2>
+  <nav class="toc" aria-label={headings.toc}>
+    <p class="toc-title">{headings.toc}</p>
+    <ol>
+      <li><a href="#santrauka">{headings.summary}</a></li>
+      <li>
+        <a href="#irodymai">{headings.evidence}</a>
+        <ol>
+          {
+            featuredAreSystematic && (
+              <li>
+                <a href="#sistemines-apzvalgos">{headings.systematic}</a>
+              </li>
+            )
+          }
+          <li><a href="#daugiau-tyrimu">{headings.more}</a></li>
+          <li><a href="#atsitiktiniai-tyrimai">{headings.rcts}</a></li>
+          <li><a href="#silpnesni-irodymai">{headings.weaker}</a></li>
+          <li><a href="#efsa">{headings.efsa}</a></li>
+        </ol>
+      </li>
+      <li><a href="#prekiu-zenklu-teiginiai">{headings.brands}</a></li>
+      <li>
+        <a href="#saugumas">{headings.safety}</a>
+        <ol>
+          <li><a href="#nepageidaujamas-poveikis">{headings.sideEffects}</a></li>
+          <li><a href="#saveikos">{headings.interactions}</a></li>
+          <li><a href="#atsargumas">{headings.avoid}</a></li>
+        </ol>
+      </li>
+      <li><a href="#saltiniai">{headings.sources}</a></li>
+    </ol>
+  </nav>
+
+  <section id="santrauka">
+    <h2>{headings.summary}</h2>
     <p class="strength">
       Įrodymų stiprumas: {evidenceStrengthLabels[data.evidenceStrength]}
     </p>
     <Paragraphs text={data.summary} />
   </section>
 
-  <section>
-    <h2>Įrodymai</h2>
+  <section id="irodymai">
+    <h2>{headings.evidence}</h2>
 
-    <section>
-      <h3>Sisteminės apžvalgos ir metaanalizės</h3>
+    <section id={featuredAreSystematic ? "sistemines-apzvalgos" : undefined}>
+      {featuredAreSystematic && <h3>{headings.systematic}</h3>}
       {
-        evidence.systematicReviews.length === 0 ? (
-          <p>Įrašų nėra.</p>
+        split.featured.length === 0 ? (
+          <p>{headings.empty}</p>
         ) : (
-          <ul class="study-list">
-            {evidence.systematicReviews.map((study) => (
-              <li>
-                <Paragraphs text={study.finding} />
-                <CitationList
-                  ids={[study.citationId]}
-                  citations={data.citations}
-                />
-              </li>
-            ))}
-          </ul>
+          <div class="table-wrap">
+            <table class="evidence-table">
+              <thead>
+                <tr>
+                  <th>Tyrimas / metai</th>
+                  <th>Apimtis</th>
+                  <th>Ką rado</th>
+                  <th>[n]</th>
+                </tr>
+              </thead>
+              <tbody>
+                {split.featured.map((study) => {
+                  const citation = data.citations.find((item) => item.id === study.citationId);
+                  return (
+                    <tr>
+                      <td>{citation ? studyLabel(citation.title) : study.citationId}</td>
+                      <td>{studyScope(study.finding)}</td>
+                      <td>
+                        <Paragraphs text={study.finding} />
+                      </td>
+                      <td>
+                        <CitationList
+                          ids={[study.citationId]}
+                          citations={data.citations}
+                          numbers={numbers}
+                          favicons={favicons}
+                        />
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         )
       }
     </section>
 
-    <section>
-      <h3>Atsitiktinių imčių kontroliuojami tyrimai</h3>
+    <details class="more-studies" id="daugiau-tyrimu">
+      <summary>{headings.more}</summary>
       {
-        evidence.rcts.length === 0 ? (
-          <p>Įrašų nėra.</p>
-        ) : (
-          <ul class="study-list">
-            {evidence.rcts.map((study) => (
-              <li>
-                <Paragraphs text={study.finding} />
-                <CitationList
-                  ids={[study.citationId]}
-                  citations={data.citations}
-                />
-              </li>
-            ))}
-          </ul>
+        split.restSystematic.length > 0 && (
+          <section>
+            {!featuredAreSystematic && (
+              <h3 id="sistemines-apzvalgos">{headings.systematic}</h3>
+            )}
+            <ul class="study-list">
+              {split.restSystematic.map((study) => (
+                <li>
+                  <Paragraphs text={study.finding}>
+                    <CitationList
+                      ids={[study.citationId]}
+                      citations={data.citations}
+                      numbers={numbers}
+                      favicons={favicons}
+                    />
+                  </Paragraphs>
+                </li>
+              ))}
+            </ul>
+          </section>
         )
       }
-    </section>
-
-    <section>
-      <h3>Silpnesni įrodymai</h3>
-      <p>
-        Tai nėra sisteminės apžvalgos, metaanalizės ar atsitiktinių imčių
-        kontroliuojami tyrimai.
-      </p>
-      {
-        evidence.weaker.length === 0 ? (
-          <p>Įrašų nėra.</p>
-        ) : (
-          <ul class="study-list">
-            {evidence.weaker.map((study) => (
-              <li>
-                <Paragraphs text={study.finding} />
-                <CitationList
-                  ids={[study.citationId]}
-                  citations={data.citations}
-                />
-              </li>
-            ))}
-          </ul>
-        )
-      }
-    </section>
-
-    <section>
-      <h3>Europos maisto saugos tarnyba (EFSA) ir Reglamentas (EB) Nr. 1924/2006</h3>
-      <p>
-        Teiginio apie sveikatą statusas: {
-          healthClaimStatusLabels[evidence.healthClaim.status]
+      <section id="atsitiktiniai-tyrimai">
+        <h3>{headings.rcts}</h3>
+        {
+          split.restRcts.length === 0 ? (
+            <p>{headings.empty}</p>
+          ) : (
+            <ul class="study-list">
+              {split.restRcts.map((study) => (
+                <li>
+                  <Paragraphs text={study.finding}>
+                    <CitationList
+                      ids={[study.citationId]}
+                      citations={data.citations}
+                      numbers={numbers}
+                      favicons={favicons}
+                    />
+                  </Paragraphs>
+                </li>
+              ))}
+            </ul>
+          )
         }
+      </section>
+      <section id="silpnesni-irodymai">
+        <h3>{headings.weaker}</h3>
+        <p>{headings.weakerNote}</p>
+        {
+          split.restWeaker.length === 0 ? (
+            <p>{headings.empty}</p>
+          ) : (
+            <ul class="study-list">
+              {split.restWeaker.map((study) => (
+                <li>
+                  <Paragraphs text={study.finding}>
+                    <CitationList
+                      ids={[study.citationId]}
+                      citations={data.citations}
+                      numbers={numbers}
+                      favicons={favicons}
+                    />
+                  </Paragraphs>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </section>
+    </details>
+
+    <section id="efsa">
+      <h3>{headings.efsa}</h3>
+      <p>
+        Teiginio apie sveikatą statusas: {healthClaimStatusLabels[evidence.healthClaim.status]}
       </p>
-      <Paragraphs text={evidence.healthClaim.summary} />
-      <CitationList
-        ids={evidence.healthClaim.citationIds}
-        citations={data.citations}
-      />
+      <Paragraphs text={evidence.healthClaim.summary}>
+        <CitationList
+          ids={evidence.healthClaim.citationIds}
+          citations={data.citations}
+          numbers={numbers}
+          favicons={favicons}
+        />
+      </Paragraphs>
     </section>
   </section>
 
-  <section>
-    <h2>Prekių ženklų teiginiai</h2>
+  <section id="prekiu-zenklu-teiginiai">
+    <h2>{headings.brands}</h2>
     {
       data.brandClaims.length === 0 ? (
-        <p>Įrašų nėra.</p>
+        <p>{headings.empty}</p>
       ) : (
         data.brandClaims.map((claim) => (
           <article class="claim">
@@ -133,28 +263,40 @@ const { evidence, safety } = data;
               <time datetime={claim.captureDate}>{formatDate(claim.captureDate)}</time>
             </p>
             <h4>Ką rodo tyrimai</h4>
-            <Paragraphs text={claim.versusStudies} />
-            <CitationList ids={claim.citationIds} citations={data.citations} />
+            <Paragraphs text={claim.versusStudies}>
+              <CitationList
+                ids={claim.citationIds}
+                citations={data.citations}
+                numbers={numbers}
+                favicons={favicons}
+              />
+            </Paragraphs>
           </article>
         ))
       )
     }
   </section>
 
-  <section>
-    <h2>Saugumas</h2>
+  <section id="saugumas">
+    <h2>{headings.safety}</h2>
 
-    <section>
-      <h3>Nepageidaujamas poveikis</h3>
+    <section id="nepageidaujamas-poveikis">
+      <h3>{headings.sideEffects}</h3>
       {
         safety.sideEffects.length === 0 ? (
-          <p>Įrašų nėra.</p>
+          <p>{headings.empty}</p>
         ) : (
           <ul class="safety-list">
             {safety.sideEffects.map((item) => (
               <li>
-                <Paragraphs text={item.text} />
-                <CitationList ids={item.citationIds} citations={data.citations} />
+                <Paragraphs text={item.text}>
+                  <CitationList
+                    ids={item.citationIds}
+                    citations={data.citations}
+                    numbers={numbers}
+                    favicons={favicons}
+                  />
+                </Paragraphs>
               </li>
             ))}
           </ul>
@@ -162,17 +304,23 @@ const { evidence, safety } = data;
       }
     </section>
 
-    <section>
-      <h3>Sąveikos</h3>
+    <section id="saveikos">
+      <h3>{headings.interactions}</h3>
       {
         safety.interactions.length === 0 ? (
-          <p>Įrašų nėra.</p>
+          <p>{headings.empty}</p>
         ) : (
           <ul class="safety-list">
             {safety.interactions.map((item) => (
               <li>
-                <Paragraphs text={item.text} />
-                <CitationList ids={item.citationIds} citations={data.citations} />
+                <Paragraphs text={item.text}>
+                  <CitationList
+                    ids={item.citationIds}
+                    citations={data.citations}
+                    numbers={numbers}
+                    favicons={favicons}
+                  />
+                </Paragraphs>
               </li>
             ))}
           </ul>
@@ -180,17 +328,23 @@ const { evidence, safety } = data;
       }
     </section>
 
-    <section>
-      <h3>Kam reikia atsargumo</h3>
+    <section id="atsargumas">
+      <h3>{headings.avoid}</h3>
       {
         safety.avoid.length === 0 ? (
-          <p>Įrašų nėra.</p>
+          <p>{headings.empty}</p>
         ) : (
           <ul class="safety-list">
             {safety.avoid.map((item) => (
               <li>
-                <Paragraphs text={item.text} />
-                <CitationList ids={item.citationIds} citations={data.citations} />
+                <Paragraphs text={item.text}>
+                  <CitationList
+                    ids={item.citationIds}
+                    citations={data.citations}
+                    numbers={numbers}
+                    favicons={favicons}
+                  />
+                </Paragraphs>
               </li>
             ))}
           </ul>
@@ -199,11 +353,14 @@ const { evidence, safety } = data;
     </section>
   </section>
 
-  <section>
-    <h2>Šaltiniai</h2>
+  <details class="sources" id="saltiniai">
+    <summary><h2>{headings.sources}</h2></summary>
     <CitationList
-      ids={data.citations.map((citation) => citation.id)}
+      variant="sources"
+      ids={orderedIds}
       citations={data.citations}
+      numbers={numbers}
     />
-  </section>
+  </details>
 </article>
+<script is:inline src="/anchor-details.js" defer></script>

@@ -7,6 +7,16 @@ const paragraphs = Astro.props.text
   .split(/\n\s*\n/)
   .map((paragraph) => paragraph.trim())
   .filter(Boolean);
+const last = paragraphs.at(-1);
+const rest = paragraphs.slice(0, -1);
 ---
 
-{paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+{rest.map((paragraph) => <p>{paragraph}</p>)}
+{
+  last && (
+    <p>
+      {last}
+      <slot />
+    </p>
+  )
+}

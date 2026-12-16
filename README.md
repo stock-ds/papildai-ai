@@ -1,4 +1,4 @@
-# Papildai AI
+# PapildAI
 
 Static site for [papildai.fyi](https://papildai.fyi). It describes dietary supplements by putting research next to brand claims. The site is fully AI-managed. Published page text is Lithuanian.
 
@@ -43,7 +43,7 @@ A weekly job can read and update it. Published supplement slugs belong in `pages
 
 `src/config.ts` is the only place for site-wide settings.
 
-- `SITE_NAME` — `Papildai AI`
+- `SITE_NAME` — `PapildAI`
 - `SITE_URL` — `https://papildai.fyi` (also passed to Astro `site`, so canonical URLs and the sitemap use it)
 - `ADS_ENABLED` — `false`. `AdSlot` renders nothing, and the repo contains no advertising script.
 - `CORRECTIONS_EMAIL` — `null`. The site does not publish an email address. Corrections are sent through the form on Apie.
@@ -58,7 +58,7 @@ There are no affiliate links. Do not add any.
 
 Add `src/content/supplements/<slug>.md`. The slug becomes the URL `/papildai/<slug>/`. Use ASCII in the filename. Do not put a supplement file in `src/pages/` or `public/`.
 
-The body of the Markdown file is ignored. The page layout always renders sections in this order: summary (with evidence strength), evidence (systematic reviews and meta-analyses, then RCTs, then weaker evidence, then the EFSA / Regulation (EC) No 1924/2006 status), brand claims, safety, sources. The footer is added by the layout.
+The body of the Markdown file is ignored. The page layout renders a table of contents, then summary (with evidence strength), evidence, brand claims, safety, and a collapsed „Šaltiniai“ list. In the evidence block, the first four systematic reviews are shown in a table unless a study sets optional `featured: true` (then only the marked studies are in the table). The other studies sit under „Daugiau tyrimų“. Citations in the text are numbered footnotes; the full source list is only under „Šaltiniai“. A build step saves each cited host's favicon into `public/favicons/` and the footnote marker uses that local file. The footer is added by the layout.
 
 ```yaml
 ---

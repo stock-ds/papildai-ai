@@ -2,6 +2,9 @@ node_modules/
 dist/
 .astro/
 .wrangler/
+src/generated/
+public/favicons/*
+!public/favicons/generic.svg
 .dev.vars
 .env
 .env.*

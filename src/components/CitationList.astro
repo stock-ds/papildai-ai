@@ -1,39 +1,58 @@
 ---
 import { formatDate } from "../lib/dates";
+import { faviconSrc } from "../lib/favicon-manifest";
 import type { Citation } from "../lib/supplement-schema";
 
 interface Props {
   ids: string[];
   citations: Citation[];
+  numbers: Map<string, number>;
+  variant?: "markers" | "sources";
+  favicons?: Record<string, string>;
 }
 
-const { ids, citations } = Astro.props;
+const { ids, citations, numbers, variant = "markers", favicons = {} } = Astro.props;
 const byId = new Map(citations.map((citation) => [citation.id, citation]));
 ---
 
-<ul class="citations">
-  {
-    ids.map((id) => {
-      const citation = byId.get(id);
-      return (
-        <li>
-          {citation ? (
-            <>
-              <a href={citation.link}>{citation.title}</a>
-              <span>
-                {" "}
-                Žiūrėta{" "}
-                <time datetime={citation.accessDate}>
-                  {formatDate(citation.accessDate)}
-                </time>
-                .
-              </span>
-            </>
-          ) : (
-            id
-          )}
-        </li>
-      );
-    })
-  }
-</ul>
+{
+  variant === "sources" ? (
+    <ol class="citations">
+      {ids.map((id) => {
+        const citation = byId.get(id);
+        return (
+          <li id={citation ? `cite-${citation.id}` : undefined}>
+            {citation ? (
+              <>
+                <a href={citation.link}>{citation.title}</a>
+                <span>
+                  {" "}
+                  Žiūrėta{" "}
+                  <time datetime={citation.accessDate}>{formatDate(citation.accessDate)}</time>.
+                </span>
+              </>
+            ) : (
+              id
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  ) : (
+    <span class="footnote-refs">
+      {ids.map((id) => {
+        const citation = byId.get(id);
+        const number = numbers.get(id);
+        if (!citation || !number) return <sup class="footnote-ref">[{id}]</sup>;
+        return (
+          <sup class="footnote-ref">
+            <img src={faviconSrc(citation.link, favicons)} alt="" width="14" height="14" />
+            <a href={`#cite-${citation.id}`} title={citation.title}>
+              [{number}]
+            </a>
+          </sup>
+        );
+      })}
+    </span>
+  )
+}
