@@ -38,6 +38,7 @@ Sudaryta 2026-12-06 pagal viešai prieinamus šaltinius. Tai nėra pardavimų re
 
 ## 4. Vitaminas C
 
+- **Būsena:** paskelbta 2026-12-30
 - **Tipas:** veiklioji medžiaga (generinis)
 - **Kodėl eilėje:** 2024 m. apklausos 10 lentelėje vitaminas C eina iškart po trijų lyderių (vartojo 23 % vyrų ir 24,6 % moterų). 2026-12-04 „Gintarinės“ vaistininkė jį mini tarp dažniausiai teiraujamų medžiagų šaltuoju sezonu. „SveiKaina.lt“ paieškų įverčiuose „vitaminas C“ yra antras tarp vitaminų (~3 200 užklausų per mėnesį). „Benu“ papildų kategorijos pirmajame puslapyje matomi vitamino C produktai.
 - **Šaltiniai (žiūrėta 2026-12-06):**
