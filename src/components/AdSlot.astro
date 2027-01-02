@@ -1,9 +1,22 @@
 ---
-import { ADS_ENABLED } from "../config";
+import { ADS_ENABLED, ADSENSE_CLIENT, ADSENSE_SLOT_ID } from "../config";
+
+const showSlot = ADS_ENABLED && ADSENSE_SLOT_ID.trim().length > 0;
 ---
 
 {
-  ADS_ENABLED ? (
-    <aside class="ad-slot" aria-label="Reklama" />
+  showSlot ? (
+    <aside class="ad-slot" aria-label="Reklama">
+      <p class="ad-label">Reklama</p>
+      <ins
+        class="adsbygoogle"
+        style="display:block"
+        data-ad-client={ADSENSE_CLIENT}
+        data-ad-slot={ADSENSE_SLOT_ID}
+        data-ad-format="auto"
+        data-full-width-responsive="true"
+      />
+      <script is:inline src="/ads-slot.js"></script>
+    </aside>
   ) : null
 }
