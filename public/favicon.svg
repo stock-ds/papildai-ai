@@ -1,7 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img">
-  <title>PapildAI</title>
-  <rect width="32" height="32" rx="6" fill="#1c1917"/>
-  <rect x="8" y="8" width="16" height="3" fill="#f4f1ea"/>
-  <rect x="8" y="14.5" width="11" height="3" fill="#f4f1ea"/>
-  <rect x="8" y="21" width="16" height="3" fill="#c4b8a5"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="PapildAI">
+<title>PapildAI</title>
+<style>@media (prefers-color-scheme: dark){.c0{fill:#f4f1ea}.c1{fill:#1c1917}}</style>
+<circle cx="32" cy="32" r="32" fill="#1c1917" class="c0"/>
+<path fill="#f4f1ea" class="c1" d="M41.14 24.77Q41.14 22.63 40.42 21.16Q39.7 19.7 38.07 18.95Q36.43 18.2 33.65 18.2H24.78L23.41 13.16H35.97Q41.35 13.16 44.66 14.62Q47.97 16.08 49.48 18.67Q51 21.26 51 24.66Q51 27.95 49.52 30.59Q48.03 33.22 44.83 34.75Q41.62 36.28 36.45 36.28H23.12L24.78 31.37H34.61Q36.66 31.37 38.12 30.65Q39.57 29.93 40.36 28.46Q41.14 27 41.14 24.77ZM29.46 13.16V47.07L33.88 48.52V50.84H15V48.52L19.42 47.07V16.93L15 15.48V13.16Z"/>
 </svg>

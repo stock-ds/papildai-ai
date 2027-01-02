@@ -1,6 +1,4 @@
 ---
-import { SITE_NAME } from "../config";
-
 const current = Astro.url.pathname.replace(/\/$/, "") || "/";
 
 const links = [
@@ -12,7 +10,9 @@ const links = [
 <a class="skip" href="#turinys">Pereiti prie turinio</a>
 <header class="site-header">
   <div class="shell header-inner">
-    <a class="site-name" href="/">{SITE_NAME}</a>
+    <a class="site-name" href="/" aria-label="PapildAI">
+      <img class="site-logo" src="/logo.svg" alt="PapildAI" width="178" height="36" />
+    </a>
     <nav aria-label="Pagrindinė navigacija">
       <ul>
         {
