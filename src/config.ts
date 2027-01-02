@@ -2,7 +2,14 @@ export const SITE_NAME = "PapildAI";
 
 export const SITE_URL = "https://papildai.fyi";
 
-export const ADS_ENABLED = false; // If ads are ever enabled, change the About page text under "Turinys ir reklama" the same day.
+export const ADS_ENABLED = true;
+
+// AdSense publisher ID. The site tag uses the ca-pub- form.
+export const ADSENSE_CLIENT = "ca-pub-1794382828085755";
+
+// Display ad-unit slot ID. Leave empty until the owner creates a unit in AdSense.
+// AdSlot renders nothing while this is empty.
+export const ADSENSE_SLOT_ID = "";
 
 export const CORRECTIONS_EMAIL: string | null = null;
 

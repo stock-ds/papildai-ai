@@ -19,7 +19,7 @@ src/config.ts                 site name, canonical URL, ads flag, corrections co
 src/content.config.ts         content collection schemas
 src/content/pages/            home and about (Markdown)
 src/content/supplements/      one Markdown file per supplement (none yet)
-src/components/AdSlot.astro   empty unless ADS_ENABLED is true
+src/components/AdSlot.astro   labelled ad slot; empty until ADSENSE_SLOT_ID is set
 src/components/SupplementArticle.astro
 src/layouts/BaseLayout.astro  header, main, footer
 src/pages/                    routes, 404, robots.txt
@@ -45,14 +45,16 @@ A weekly job can read and update it. Published supplement slugs belong in `pages
 
 - `SITE_NAME` — `PapildAI`
 - `SITE_URL` — `https://papildai.fyi` (also passed to Astro `site`, so canonical URLs and the sitemap use it)
-- `ADS_ENABLED` — `false`. `AdSlot` renders nothing, and the repo contains no advertising script.
+- `ADS_ENABLED` — `true`. Loads the AdSense site tag on every page after Consent Mode v2 defaults that deny ad and analytics storage.
+- `ADSENSE_CLIENT` — `ca-pub-1794382828085755`.
+- `ADSENSE_SLOT_ID` — empty until a display ad unit exists. `AdSlot` renders nothing while this is empty.
 - `CORRECTIONS_EMAIL` — `null`. The site does not publish an email address. Corrections are sent through the form on Apie.
 - `TURNSTILE_SITE_KEY` — public Cloudflare Turnstile site key. The form is hidden when this is empty.
 - `TURNSTILE_SECRET_KEY` — Worker secret. Set it in the Cloudflare dashboard (Workers → papildai-ai → Settings → Variables and secrets, or `npx wrangler secret put TURNSTILE_SECRET_KEY`). Do not commit it. Preview and production builds cannot send a correction until this secret exists.
 
 There are no affiliate links. Do not add any.
 
-`public/_headers` allows scripts only from this site and from `https://challenges.cloudflare.com` (the Turnstile widget). A future ad script has to be added inside the `ADS_ENABLED` branch of `AdSlot` and the content-security policy has to be updated in the same change. Leaving the flag on without that still renders only an empty region.
+`public/_headers` allows scripts from this site, Turnstile, and the AdSense / Privacy & messaging hosts the ads and consent message need. `AdSlot` stays empty until `ADSENSE_SLOT_ID` is set.
 
 ## Add a supplement page
 
@@ -124,7 +126,8 @@ Production `robots.txt` allows crawling and points at `https://papildai.fyi/site
 ## Pages in this repo
 
 - `/` — short introduction and the list of published supplement pages
-- `/apie/` — how the site is managed, that there is no advertising or sponsored content, that there are no affiliate links, and how corrections work
+- `/apie/` — how the site is managed, that there is no sponsored content, that there are no affiliate links, that ads do not change the writing, and how corrections work
+- `/privatumas/` — operator, privacy, ads, cookies, and how to change consent
 - `/404.html` — not-found page
 
 No supplement page is included yet.

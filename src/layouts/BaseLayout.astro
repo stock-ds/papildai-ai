@@ -1,6 +1,6 @@
 ---
 import "../styles/global.css";
-import { SITE_NAME, SITE_URL } from "../config";
+import { ADS_ENABLED, ADSENSE_CLIENT, SITE_NAME, SITE_URL } from "../config";
 import { isPreviewBuild } from "../lib/preview";
 import AdSlot from "../components/AdSlot.astro";
 import Footer from "../components/Footer.astro";
@@ -27,6 +27,7 @@ const pathname = Astro.url.pathname.endsWith("/")
   : `${Astro.url.pathname}/`;
 const canonical = new URL(pathname, Astro.site ?? SITE_URL).href;
 const robotsNoindex = noindex || isPreviewBuild();
+const adsenseSrc = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`;
 ---
 
 <!doctype html>
@@ -39,6 +40,14 @@ const robotsNoindex = noindex || isPreviewBuild();
     {includeCanonical && <link rel="canonical" href={canonical} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {robotsNoindex && <meta name="robots" content="noindex, nofollow" />}
+    {
+      ADS_ENABLED ? (
+        <>
+          <script is:inline src="/consent-defaults.js"></script>
+          <script is:inline async src={adsenseSrc} crossorigin="anonymous"></script>
+        </>
+      ) : null
+    }
   </head>
   <body>
     <Header />
@@ -47,5 +56,6 @@ const robotsNoindex = noindex || isPreviewBuild();
       <AdSlot />
     </main>
     <Footer lastReviewed={lastReviewed} />
+    <script is:inline src="/consent-settings.js" defer></script>
   </body>
 </html>
