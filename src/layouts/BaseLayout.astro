@@ -39,6 +39,7 @@ const adsenseSrc = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.
     <meta name="description" content={description} />
     {includeCanonical && <link rel="canonical" href={canonical} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="google-adsense-account" content="ca-pub-1794382828085755" />
     {robotsNoindex && <meta name="robots" content="noindex, nofollow" />}
     {
       ADS_ENABLED ? (
@@ -56,6 +57,6 @@ const adsenseSrc = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.
       <AdSlot />
     </main>
     <Footer lastReviewed={lastReviewed} />
-    <script is:inline src="/consent-settings.js" defer></script>
+    {ADS_ENABLED ? <script is:inline src="/consent-settings.js" defer></script> : null}
   </body>
 </html>
